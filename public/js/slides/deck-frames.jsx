@@ -14,6 +14,31 @@
       { id: 'rumi-gold', label: 'أرابيسك ذهبي', tile: 'rumi', band: '#0F3B33', stripe: '#D9B25F', rule: '#D9B25F', fill: '#0F3B33', line: '#D9B25F', accent: '#F4EEDF' },
       { id: 'medallion-blue', label: 'شمسات زرقاء', tile: 'medallion', band: '#1D3F72', stripe: '#E7D7A8', rule: '#C9A040', fill: '#F7F1E1', line: '#1D3F72', accent: '#C9A040', petal: '#3E7CB1' },
       { id: 'lattice-sage', label: 'تشبيك هندسي', tile: 'lattice', band: '#3F5E4A', stripe: '#D8E3CF', rule: '#B8963E', fill: '#3F5E4A', line: '#E9DFC2', accent: '#B8963E' },
+      // 24 High-Resolution Full-Color Artistic Frames (Islamic, Pharaonic, Classic, Modern)
+      { id: 'art-islamic-umayyad', label: 'أموي دمشقي (نجمة ثمانية)', category: 'islamic', image: './images/frames/bg-islamic-umayyad.jpg' },
+      { id: 'art-islamic-abbasid', label: 'عباسي بغدادي (مخطوط مذهّب)', category: 'islamic', image: './images/frames/bg-islamic-abbasid.jpg' },
+      { id: 'art-islamic-ottoman', label: 'عثماني إزنيق (فيروزي وذهبي)', category: 'islamic', image: './images/frames/bg-islamic-ottoman.jpg' },
+      { id: 'art-islamic-andalusian', label: 'أندلسي الحمراء', category: 'islamic', image: './images/frames/bg-islamic-andalusian.jpg' },
+      { id: 'art-islamic-mamluk', label: 'مملوكي قاهري', category: 'islamic', image: './images/frames/bg-islamic-mamluk.jpg' },
+      { id: 'art-islamic-fatimid', label: 'فاطمي أزهر', category: 'islamic', image: './images/frames/bg-islamic-fatimid.jpg' },
+      { id: 'art-islamic-moroccan', label: 'مغربي زلّيج فاسي', category: 'islamic', image: './images/frames/bg-islamic-moroccan.jpg' },
+      { id: 'art-pharaonic-papyrus', label: 'بردي وأهرامات الجيزة', category: 'pharaonic', image: './images/frames/bg-pharaonic-papyrus.jpg' },
+      { id: 'art-pharaonic-karnak', label: 'معبد الكرنك اللازوردي', category: 'pharaonic', image: './images/frames/bg-pharaonic-karnak.jpg', dark: true },
+      { id: 'art-pharaonic-luxor', label: 'الأقصر رملي وفيروزي', category: 'pharaonic', image: './images/frames/bg-pharaonic-luxor.jpg' },
+      { id: 'art-pharaonic-abusimbel', label: 'أبو سمبل ومعبد النيل', category: 'pharaonic', image: './images/frames/bg-pharaonic-abusimbel.jpg' },
+      { id: 'art-pharaonic-tutankhamun', label: 'توت عنخ آمون الملكي', category: 'pharaonic', image: './images/frames/bg-pharaonic-tutankhamun.jpg', dark: true },
+      { id: 'art-classic-ivory', label: 'كلاسيكي أدبي عاجي', category: 'classic', image: './images/frames/bg-classic-ivory.jpg' },
+      { id: 'art-classic-burgundy', label: 'دبلوماسي عنابي وذهبي', category: 'classic', image: './images/frames/bg-classic-burgundy.jpg' },
+      { id: 'art-academic-sapphire', label: 'أكاديمي سماوي راقٍ', category: 'classic', image: './images/frames/bg-academic-sapphire.jpg' },
+      { id: 'art-classic-artdeco', label: 'آرت ديكو الذهبي', category: 'classic', image: './images/frames/bg-classic-artdeco.jpg' },
+      { id: 'art-classic-rose-gold', label: 'كلاسيكي وردي وذهبي', category: 'classic', image: './images/frames/bg-classic-rose-gold.jpg' },
+      { id: 'art-executive-royal', label: 'ملكي تنفيذي (كحلي وذهبي)', category: 'modern', image: './images/frames/bg-executive-royal.jpg' },
+      { id: 'art-pitch-obsidian', label: 'مستثمرين داكن سينمائي', category: 'modern', image: './images/frames/bg-pitch-obsidian.jpg', dark: true },
+      { id: 'art-finance-emerald', label: 'مالي زمردي ورخام', category: 'modern', image: './images/frames/bg-finance-emerald.jpg' },
+      { id: 'art-modern-swiss', label: 'سويسري معماري عصري', category: 'modern', image: './images/frames/bg-modern-swiss.jpg' },
+      { id: 'art-modern-blueprint', label: 'تقني زجاجي هندسي', category: 'modern', image: './images/frames/bg-modern-blueprint.jpg' },
+      { id: 'art-modern-cyber-dark', label: 'تقني داكن للذكاء الاصطناعي', category: 'modern', image: './images/frames/bg-modern-cyber-dark.jpg', dark: true },
+      { id: 'art-modern-creative-silk', label: 'إبداعي حريري مرجاني', category: 'modern', image: './images/frames/bg-modern-creative-silk.jpg' },
       { id: 'none', label: 'بلا إطار' }
     ];
     const DECK_FRAME_IDS = DECK_FRAMES.map((f) => f.id);
@@ -175,7 +200,11 @@
       const f = DECK_FRAMES.find((x) => x.id === frameId);
       // Pattern ids must be unique: many slides can be on one page.
       const [id] = useState(() => 'mk-orn-' + (++ornamentFrameCount));
-      if (!f || !f.band) return null;
+      if (!f) return null;
+      if (f.image) {
+        return <img className="mk-artwork-frame" src={f.image} alt="" aria-hidden="true" />;
+      }
+      if (!f.band) return null;
       return (
         <div className="mk-ornament" style={{ '--mk-orn-rule': f.rule, '--mk-orn-band': f.band }}>
           <OrnamentBand f={f} id={id + 'l'} side="left" />
@@ -189,23 +218,60 @@
       return !!(f && f.band);
     }
 
-    // The studio's frame choice: a small preview of each frame.
+    function isArtworkFrame(frameId) {
+      const f = DECK_FRAMES.find((x) => x.id === frameId);
+      return !!(f && f.image);
+    }
+
+    function isDarkArtworkFrame(frameId) {
+      const f = DECK_FRAMES.find((x) => x.id === frameId);
+      return !!(f && f.image && f.dark);
+    }
+
+    // The studio's frame choice: large visual 16:9 previews with category filters.
     function DeckFramePicker({ value, onChange }) {
+      const [cat, setCat] = useState('all');
+      const cats = [
+        { id: 'all', label: 'الكل' },
+        { id: 'islamic', label: 'إسلامي' },
+        { id: 'pharaonic', label: 'فرعوني' },
+        { id: 'classic', label: 'كلاسيكي' },
+        { id: 'modern', label: 'عصري' },
+        { id: 'ornament', label: 'مزخرف جانبي' }
+      ];
+      const filtered = DECK_FRAMES.filter((f) => {
+        if (cat === 'all') return true;
+        if (cat === 'ornament') return !f.image;
+        return f.category === cat;
+      });
       return (
-        <div className="space-y-2">
-          <h4 className="font-black text-emerald-950">🖼 إطار العرض كله</h4>
-          <div className="grid grid-cols-3 gap-2">
-            {DECK_FRAMES.map((f) => (
+        <div className="space-y-2.5">
+          <h4 className="font-black text-emerald-950">🖼 إطار العرض كله ({DECK_FRAMES.length - 1})</h4>
+          <div className="flex flex-wrap gap-1">
+            {cats.map((c) => (
+              <button key={c.id} type="button" onClick={() => setCat(c.id)}
+                className={'px-2.5 py-1 rounded-full text-xs font-bold border transition ' + (cat === c.id ? 'bg-emerald-900 text-gold-200 border-emerald-900' : 'bg-white text-emerald-950 border-slate-200 hover:border-gold-400')}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2 max-h-96 overflow-y-auto pr-0.5">
+            {filtered.map((f) => (
               <button key={f.id} type="button" onClick={() => onChange(f.id)}
-                className={'rounded-xl border-2 p-1 text-xs font-bold text-emerald-950 ' + (value === f.id ? 'border-gold-500 bg-gold-50' : 'border-slate-200 hover:border-gold-300')}>
-                <span className="block h-10 rounded-md mb-1 relative overflow-hidden" style={{ background: '#F4EEDF' }}>
-                  {f.band && <span className="absolute inset-y-0 right-0 w-3" style={{ background: f.band }} />}
-                  {f.band && <span className="absolute inset-y-0 left-0 w-3" style={{ background: f.band }} />}
-                  {f.band && <span className="absolute inset-y-0 right-3 w-1.5" style={{ background: f.accent || f.petal || f.star }} />}
-                  {f.band && <span className="absolute inset-y-0 left-3 w-1.5" style={{ background: f.accent || f.petal || f.star }} />}
-                  {f.id === 'classic' && <span className="absolute inset-1.5 border-2 border-gold-500" />}
-                </span>
-                {f.label}
+                className={'rounded-xl border-2 p-1.5 text-xs font-bold text-emerald-950 transition ' + (value === f.id ? 'border-gold-500 bg-gold-50 shadow-sm' : 'border-slate-200 hover:border-gold-300 bg-white')}>
+                {f.image ? (
+                  <img src={f.image} alt={f.label} loading="lazy"
+                    className="block w-full aspect-video object-cover rounded-md mb-1.5 border border-slate-200" />
+                ) : (
+                  <span className="block w-full aspect-video rounded-md mb-1.5 relative overflow-hidden border border-slate-200" style={{ background: '#F4EEDF' }}>
+                    {f.band && <span className="absolute inset-y-0 right-0 w-3" style={{ background: f.band }} />}
+                    {f.band && <span className="absolute inset-y-0 left-0 w-3" style={{ background: f.band }} />}
+                    {f.band && <span className="absolute inset-y-0 right-3 w-1.5" style={{ background: f.accent || f.petal || f.star }} />}
+                    {f.band && <span className="absolute inset-y-0 left-3 w-1.5" style={{ background: f.accent || f.petal || f.star }} />}
+                    {f.id === 'classic' && <span className="absolute inset-2 border-2 border-gold-500" />}
+                  </span>
+                )}
+                <span className="block truncate">{f.label}</span>
               </button>
             ))}
           </div>

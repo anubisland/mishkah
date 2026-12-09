@@ -73,8 +73,12 @@
       const props = { slide, edit, editItem, editQuote };
       const frame = slide.frame || (deck && deck.frame) || 'classic';
       const Layout = SLIDE_LAYOUT_VIEWS[slide.layout] || PointsLayout;
+      const frameClasses =
+        (isOrnamentFrame(frame) ? ' mk-ornamented' : '') +
+        (isArtworkFrame(frame) ? ' mk-artwork' : '') +
+        (isDarkArtworkFrame(frame) ? ' mk-artwork-dark' : '');
       return (
-        <div className={'mk-slide mk-tone-' + slide.tone + (isOrnamentFrame(frame) ? ' mk-ornamented' : '')} style={{ '--mk-scale': scale }}>
+        <div className={'mk-slide mk-tone-' + slide.tone + frameClasses} style={{ '--mk-scale': scale }}>
           {frame === 'classic' && <SlideFrame />}
           <OrnamentFrame frameId={frame} />
           <div className="mk-body" ref={bodyRef}>

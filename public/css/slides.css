@@ -49,6 +49,12 @@
 .mk-ornament::before { top: 22px; } .mk-ornament::after { bottom: 22px; }
 .mk-slide.mk-ornamented .mk-body { inset: 64px 240px 58px; }
 
+/* Full-bleed high-resolution artistic frames (Islamic, Pharaonic, Classic, Modern) */
+.mk-artwork-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; z-index: 0; }
+.mk-slide.mk-artwork .mk-body { inset: 118px 175px 108px; z-index: 1; }
+.mk-slide.mk-artwork .mk-footer { bottom: 52px; left: 175px; right: 175px; z-index: 1; }
+.mk-slide.mk-artwork-dark { --mk-ink: #FDF8EC; --mk-soft: #E2E8F0; --mk-gold: #F0C040; --mk-card: rgba(15, 25, 48, 0.78); }
+
 /* Typography */
 .mk-slide .mk-eyebrow { font-family: 'Tajawal', sans-serif !important; font-weight: 800; color: var(--mk-gold); font-size: calc(30px * var(--mk-scale)); margin-bottom: 12px; }
 .mk-slide .mk-title { font-family: 'Aref Ruqaa', 'Amiri', serif !important; font-weight: 700; color: var(--mk-ink); font-size: calc(76px * var(--mk-scale)); line-height: 1.35; margin: 0 0 22px; }
