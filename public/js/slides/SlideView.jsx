@@ -78,7 +78,7 @@
         (isArtworkFrame(frame) ? ' mk-artwork' : '') +
         (isDarkArtworkFrame(frame) ? ' mk-artwork-dark' : '');
       return (
-        <div className={'mk-slide mk-tone-' + slide.tone + frameClasses} style={{ '--mk-scale': scale }}>
+        <div className={'mk-slide mk-tone-' + slide.tone + frameClasses} style={Object.assign({ '--mk-scale': scale }, textStyleVars(slide.text))}>
           {frame === 'classic' && <SlideFrame />}
           <OrnamentFrame frameId={frame} />
           <div className="mk-body" ref={bodyRef}>

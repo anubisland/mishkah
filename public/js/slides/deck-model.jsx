@@ -96,6 +96,8 @@
         items,
         quote,
         footer: asText(s.footer),
+        // Fonts, sizes, alignment and nudge of this slide's text (slide-text-style.jsx).
+        text: normalizeTextStyle(s.text),
         notes: asText(s.notes)
       };
     }

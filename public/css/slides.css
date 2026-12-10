@@ -38,7 +38,12 @@
 .mk-corner.tl { top: 4px; left: 4px; } .mk-corner.tr { top: 4px; right: 4px; }
 .mk-corner.bl { bottom: 4px; left: 4px; } .mk-corner.br { bottom: 4px; right: 4px; }
 
-.mk-body { position: absolute; inset: 70px 110px 64px; display: flex; flex-direction: column; }
+/* The text block sits in the middle of the slide, across and down, unless
+   the teacher aligns or nudges it (slide-text-style.jsx sets the variables). */
+.mk-body { position: absolute; inset: 70px 110px 64px; display: flex; flex-direction: column;
+  justify-content: center; align-items: var(--mk-items, center); text-align: var(--mk-align, center);
+  transform: translate(var(--mk-dx, 0px), var(--mk-dy, 0px)); }
+.mk-body > .mk-cards, .mk-body > .mk-scripture, .mk-body > .flex-1 { align-self: stretch; }
 
 /* Ornamented frames (deck-frames.jsx): a floral band on each side and a
    double rule across the top and bottom; the text moves in to clear them. */
@@ -56,19 +61,21 @@
 .mk-slide.mk-artwork-dark { --mk-ink: #FDF8EC; --mk-soft: #E2E8F0; --mk-gold: #F0C040; --mk-card: rgba(15, 25, 48, 0.78); }
 
 /* Typography */
-.mk-slide .mk-eyebrow { font-family: 'Tajawal', sans-serif !important; font-weight: 800; color: var(--mk-gold); font-size: calc(30px * var(--mk-scale)); margin-bottom: 12px; }
-.mk-slide .mk-title { font-family: 'Aref Ruqaa', 'Amiri', serif !important; font-weight: 700; color: var(--mk-ink); font-size: calc(76px * var(--mk-scale)); line-height: 1.35; margin: 0 0 22px; }
-.mk-slide .mk-text, .mk-slide .mk-text * { font-family: 'Tajawal', sans-serif !important; }
-.mk-slide .mk-text { color: var(--mk-soft); font-size: calc(38px * var(--mk-scale)); line-height: 1.7; }
-.mk-slide .mk-strong { font-family: 'Tajawal', sans-serif !important; color: var(--mk-ink); font-weight: 800; font-size: calc(40px * var(--mk-scale)); line-height: 1.5; }
+/* Fonts and per-kind sizes come from the slide's text style; these
+   fallbacks are the original look. */
+.mk-slide .mk-eyebrow { font-family: var(--mk-body-font, 'Tajawal', sans-serif) !important; font-weight: 800; color: var(--mk-gold); font-size: calc(30px * var(--mk-scale) * var(--mk-eyebrow-k, 1)); margin-bottom: 12px; }
+.mk-slide .mk-title { font-family: var(--mk-title-font, 'Aref Ruqaa', 'Amiri', serif) !important; font-weight: 700; color: var(--mk-ink); font-size: calc(76px * var(--mk-scale) * var(--mk-title-k, 1)); line-height: 1.35; margin: 0 0 22px; }
+.mk-slide .mk-text, .mk-slide .mk-text * { font-family: var(--mk-body-font, 'Tajawal', sans-serif) !important; }
+.mk-slide .mk-text { color: var(--mk-soft); font-size: calc(38px * var(--mk-scale) * var(--mk-body-k, 1)); line-height: 1.7; }
+.mk-slide .mk-strong { font-family: var(--mk-body-font, 'Tajawal', sans-serif) !important; color: var(--mk-ink); font-weight: 800; font-size: calc(40px * var(--mk-scale) * var(--mk-body-k, 1)); line-height: 1.5; }
 .mk-slide .mk-classic { font-family: 'Amiri', serif !important; }
 
 /* Cards with the gold side edge */
-.mk-cards { display: grid; gap: 28px; margin: auto 0; }
+.mk-cards { display: grid; gap: 28px; margin: 0; }
 .mk-card { background: var(--mk-card); border-radius: 14px; border-right: 7px solid var(--mk-gold); padding: 24px 30px; box-shadow: 0 2px 10px rgba(22, 48, 42, 0.06); }
 
 /* Numbered points */
-.mk-points { display: flex; flex-direction: column; gap: 26px; margin: auto 0; }
+.mk-points { display: flex; flex-direction: column; gap: 26px; margin: 0; align-items: var(--mk-items, center); }
 .mk-point .mk-text:only-child, .mk-point .mk-strong + .mk-text { color: var(--mk-ink); }
 .mk-point { display: flex; gap: 22px; align-items: flex-start; }
 .mk-slide .mk-num { flex: none; width: 66px; height: 66px; border-radius: 50%; background: var(--mk-gold); color: #fff; font-family: 'Tajawal', sans-serif !important; font-weight: 800; font-size: 32px; display: flex; align-items: center; justify-content: center; }
@@ -77,11 +84,11 @@
 .mk-scripture { background: var(--mk-card); border: 2px solid var(--mk-gold-light); border-radius: 22px; padding: 40px 56px; text-align: center; position: relative; }
 .mk-scripture::before, .mk-scripture::after { content: '۞'; position: absolute; top: 12px; color: var(--mk-gold); font-size: 30px; }
 .mk-scripture::before { right: 18px; } .mk-scripture::after { left: 18px; }
-.mk-slide .mk-quran { font-family: 'Amiri Quran', 'Amiri', serif !important; font-size: calc(54px * var(--mk-scale)); line-height: 2.1; color: #0E3B2E; }
-.mk-slide .mk-hadith { font-family: 'Amiri', serif !important; font-size: calc(58px * var(--mk-scale)); line-height: 1.9; color: #3B2A12; }
+.mk-slide .mk-quran { font-family: 'Amiri Quran', 'Amiri', serif !important; font-size: calc(54px * var(--mk-scale) * var(--mk-quote-k, 1)); line-height: 2.1; color: #0E3B2E; }
+.mk-slide .mk-hadith { font-family: 'Amiri', serif !important; font-size: calc(58px * var(--mk-scale) * var(--mk-quote-k, 1)); line-height: 1.9; color: #3B2A12; }
 .mk-slide .mk-source { font-family: 'Tajawal', sans-serif !important; color: var(--mk-gold); font-weight: 700; font-size: 26px; margin-top: 14px; }
 
-.mk-center { align-items: center; justify-content: center; text-align: center; }
+.mk-center { align-items: var(--mk-items, center); justify-content: center; text-align: var(--mk-align, center); }
 .mk-rule { width: 260px; height: 3px; margin: 18px auto; background: linear-gradient(90deg, transparent, var(--mk-gold), transparent); }
 
 .mk-slide .mk-footer { position: absolute; bottom: 30px; left: 110px; right: 110px; display: flex; justify-content: space-between; font-family: 'Tajawal', sans-serif !important; font-size: 18px; color: var(--mk-gold); opacity: 0.85; }
@@ -93,8 +100,8 @@
 .mk-editable:empty::before { content: attr(data-placeholder); opacity: 0.35; }
 
 /* The cover and section titles carry the slide. */
-.mk-center .mk-title { font-size: calc(104px * var(--mk-scale)); }
-.mk-center .mk-text { font-size: calc(40px * var(--mk-scale)); }
+.mk-center .mk-title { font-size: calc(104px * var(--mk-scale) * var(--mk-title-k, 1)); }
+.mk-center .mk-text { font-size: calc(40px * var(--mk-scale) * var(--mk-body-k, 1)); }
 
 /* A verse quoted inside ordinary text keeps the Uthmani font. More specific
    than `.mk-slide .mk-text *` so it always wins. */

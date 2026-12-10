@@ -1,6 +1,6 @@
     // The selected slide's settings, in the teacher's words: what kind of slide,
     // which colour, how big the text, which points, and her own notes.
-    function DeckInspector({ slide, onChange }) {
+    function DeckInspector({ slide, onChange, onApplyTextToAll }) {
       const pill = (active) => 'px-3 py-1.5 rounded-xl text-sm font-bold border transition ' +
         (active ? 'bg-emerald-900 text-gold-200 border-emerald-900' : 'bg-white text-emerald-950 border-emerald-900/20 hover:border-gold-500');
       const items = slide.items || [];
@@ -49,6 +49,8 @@
               ))}
             </div>
           </section>
+
+          <SlideTextTools style={slide.text} onChange={(next) => onChange('text', next)} onApplyAll={onApplyTextToAll} />
 
           {usesItems && (
             <section>
