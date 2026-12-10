@@ -72,8 +72,24 @@
         replaceDeck: (next) => commit(normalizeDeck(next)),
         setFrame: (frame) => commit(Object.assign({}, deck, { frame })),
         setSourceText: (sourceText) => commit(Object.assign({}, deck, { sourceText })),
-        // The same text style on every slide (fonts, sizes, alignment, nudge).
-        applyTextToAll: (text) => replaceSlides((slides) => slides.map((s) => Object.assign({}, s, { text }))),
+        // Applies this slide's visual style (fonts, sizes, alignment, nudge,
+        // overall size, tone, and frame if set) to every slide in the deck.
+        applyStyleToAll: (sourceSlide) => {
+          const textStyle = normalizeTextStyle(sourceSlide && sourceSlide.text);
+          const nextFrame = sourceSlide && sourceSlide.frame ? sourceSlide.frame : deck.frame;
+          const nextSlides = deck.slides.map((s) => Object.assign({}, s, {
+            text: Object.assign({}, textStyle),
+            size: (sourceSlide && sourceSlide.size) || s.size,
+            tone: (sourceSlide && sourceSlide.tone) || s.tone,
+            frame: sourceSlide && sourceSlide.frame ? '' : s.frame
+          }));
+          commit(Object.assign({}, deck, { frame: nextFrame, slides: nextSlides }));
+        },
+        // Kept for compatibility: applies text style to every slide.
+        applyTextToAll: (text) => {
+          const textStyle = normalizeTextStyle(text);
+          replaceSlides((slides) => slides.map((s) => Object.assign({}, s, { text: Object.assign({}, textStyle) })));
+        },
         updateSlide: (id, field, value) => replaceSlides((slides) => slides.map((s) => (s.id === id ? Object.assign({}, s, { [field]: value }) : s))),
         moveSlide: (id, delta) => replaceSlides((slides) => {
           const i = slides.findIndex((s) => s.id === id);

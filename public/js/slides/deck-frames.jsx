@@ -229,7 +229,8 @@
     }
 
     // The studio's frame choice: large visual 16:9 previews with category filters.
-    function DeckFramePicker({ value, onChange }) {
+    // allowInherit: when picking a frame for a single slide, adds a "مثل العرض كله" option.
+    function DeckFramePicker({ value, onChange, title, allowInherit }) {
       const [cat, setCat] = useState('all');
       const cats = [
         { id: 'all', label: 'الكل' },
@@ -246,7 +247,13 @@
       });
       return (
         <div className="space-y-2.5">
-          <h4 className="font-black text-emerald-950">🖼 إطار العرض كله ({DECK_FRAMES.length - 1})</h4>
+          {title !== null && <h4 className="font-black text-emerald-950">{title || ('🖼 إطار العرض كله (' + (DECK_FRAMES.length - 1) + ')')}</h4>}
+          {allowInherit && (
+            <button type="button" onClick={() => onChange('')}
+              className={'w-full py-1.5 px-3 rounded-xl text-sm font-bold border-2 transition ' + (!value ? 'bg-emerald-900 text-gold-200 border-emerald-900' : 'bg-white text-emerald-950 border-emerald-900/20 hover:border-gold-500')}>
+              مثل العرض كله
+            </button>
+          )}
           <div className="flex flex-wrap gap-1">
             {cats.map((c) => (
               <button key={c.id} type="button" onClick={() => setCat(c.id)}
@@ -255,7 +262,7 @@
               </button>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-2 max-h-96 overflow-y-auto pr-0.5">
+          <div className="grid grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-0.5">
             {filtered.map((f) => (
               <button key={f.id} type="button" onClick={() => onChange(f.id)}
                 className={'rounded-xl border-2 p-1.5 text-xs font-bold text-emerald-950 transition ' + (value === f.id ? 'border-gold-500 bg-gold-50 shadow-sm' : 'border-slate-200 hover:border-gold-300 bg-white')}>

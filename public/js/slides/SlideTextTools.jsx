@@ -2,7 +2,8 @@
     // and of the rest, the size of each kind of text, the alignment, and
     // moving the whole text block. In the teacher's words, no pixel numbers.
     // style: the slide's text style; onChange(next); onApplyAll(style).
-    function SlideTextTools({ style, onChange, onApplyAll }) {
+    function SlideTextTools({ style, onChange, onApplyAll, totalSlides }) {
+      const [appliedMsg, setAppliedMsg] = useState(false);
       const s = normalizeTextStyle(style);
       const set = (patch) => onChange(normalizeTextStyle(Object.assign({}, s, patch)));
       const pill = (active) => 'px-2.5 py-1 rounded-xl text-sm font-bold border transition ' +
@@ -70,9 +71,22 @@
           </div>
 
           <div className="flex flex-wrap gap-1.5 pt-1">
-            <button type="button" className={pill(false)} onClick={() => onApplyAll(s)}>تطبيق على كل الشرائح</button>
+            <button type="button"
+              className="flex-1 px-3 py-2 rounded-xl text-sm font-black border-2 bg-emerald-900 text-gold-200 border-emerald-900 hover:bg-emerald-800 transition"
+              onClick={() => {
+                onApplyAll(s);
+                setAppliedMsg(true);
+                setTimeout(() => setAppliedMsg(false), 3500);
+              }}>
+              ✓ تطبيق على كل الشرائح
+            </button>
             <button type="button" className={pill(false)} onClick={() => onChange(normalizeTextStyle({}))}>رجوع للأصل</button>
           </div>
+          {appliedMsg && (
+            <p className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5">
+              ✓ تم تطبيق الخط والحجم والمحاذاة واللون{totalSlides ? ' على كل الشرائح (' + totalSlides + ' شريحة)' : ' على كل الشرائح'}.
+            </p>
+          )}
         </section>
       );
     }

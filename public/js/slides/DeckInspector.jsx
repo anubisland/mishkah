@@ -1,11 +1,13 @@
     // The selected slide's settings, in the teacher's words: what kind of slide,
     // which colour, how big the text, which points, and her own notes.
-    function DeckInspector({ slide, onChange, onApplyTextToAll }) {
+    function DeckInspector({ slide, onChange, onApplyTextToAll, onApplyStyleToAll, totalSlides }) {
+      const [framePickerOpen, setFramePickerOpen] = useState(false);
       const pill = (active) => 'px-3 py-1.5 rounded-xl text-sm font-bold border transition ' +
         (active ? 'bg-emerald-900 text-gold-200 border-emerald-900' : 'bg-white text-emerald-950 border-emerald-900/20 hover:border-gold-500');
       const items = slide.items || [];
       const usesItems = ['points', 'cards', 'compare'].includes(slide.layout);
       const usesQuote = ['ayah', 'hadith'].includes(slide.layout);
+      const currentFrameObj = slide.frame ? DECK_FRAMES.find((f) => f.id === slide.frame) : null;
 
       return (
         <div className="space-y-5" dir="rtl">
@@ -31,14 +33,22 @@
             </div>
           </section>
 
-          <section>
-            <h4 className="font-black text-emerald-950 mb-2">إطار هذه الشريحة</h4>
-            <div className="flex flex-wrap gap-1.5">
-              <button type="button" className={pill(!slide.frame)} onClick={() => onChange('frame', '')}>مثل العرض كله</button>
-              {DECK_FRAMES.map((f) => (
-                <button key={f.id} type="button" className={pill(slide.frame === f.id)} onClick={() => onChange('frame', f.id)}>{f.label}</button>
-              ))}
+          <section className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="font-black text-emerald-950">🖼 إطار هذه الشريحة</h4>
+              <button type="button" onClick={() => setFramePickerOpen(!framePickerOpen)}
+                className="px-2.5 py-1 rounded-xl text-xs font-bold border border-emerald-900/20 bg-white text-emerald-950 hover:border-gold-500">
+                {framePickerOpen ? 'إخفاء ▲' : 'تغيير الإطار ▾'}
+              </button>
             </div>
+            <p className="text-xs font-bold text-slate-600">
+              المختار الآن: <span className="text-emerald-950">{currentFrameObj ? currentFrameObj.label : 'مثل العرض كله'}</span>
+            </p>
+            {framePickerOpen && (
+              <div className="pt-1">
+                <DeckFramePicker value={slide.frame || ''} onChange={(id) => onChange('frame', id)} title={null} allowInherit={true} />
+              </div>
+            )}
           </section>
 
           <section>
@@ -50,7 +60,12 @@
             </div>
           </section>
 
-          <SlideTextTools style={slide.text} onChange={(next) => onChange('text', next)} onApplyAll={onApplyTextToAll} />
+          <SlideTextTools style={slide.text} onChange={(next) => onChange('text', next)}
+            totalSlides={totalSlides}
+            onApplyAll={(nextText) => {
+              if (onApplyStyleToAll) onApplyStyleToAll(Object.assign({}, slide, { text: nextText }));
+              else if (onApplyTextToAll) onApplyTextToAll(nextText);
+            }} />
 
           {usesItems && (
             <section>

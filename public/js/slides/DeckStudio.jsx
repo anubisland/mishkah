@@ -214,7 +214,10 @@
 
           <div className="order-2 lg:order-3 md:overflow-y-auto bg-white rounded-2xl p-4 border border-emerald-900/10">
             <div className="mb-4 pb-4 border-b border-slate-200"><DeckFramePicker value={deck.frame} onChange={store.setFrame} /></div>
-            <DeckInspector slide={slide} onChange={(field, value) => store.updateSlide(slide.id, field, value)} onApplyTextToAll={store.applyTextToAll} />
+            <DeckInspector slide={slide} totalSlides={deck.slides.length}
+              onChange={(field, value) => store.updateSlide(slide.id, field, value)}
+              onApplyTextToAll={store.applyTextToAll}
+              onApplyStyleToAll={store.applyStyleToAll} />
           </div>
         </div>
       );
