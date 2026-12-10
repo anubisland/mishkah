@@ -72,6 +72,8 @@
         replaceDeck: (next) => commit(normalizeDeck(next)),
         setFrame: (frame) => commit(Object.assign({}, deck, { frame })),
         setSourceText: (sourceText) => commit(Object.assign({}, deck, { sourceText })),
+        // The same text style on every slide (fonts, sizes, alignment, nudge).
+        applyTextToAll: (text) => replaceSlides((slides) => slides.map((s) => Object.assign({}, s, { text }))),
         updateSlide: (id, field, value) => replaceSlides((slides) => slides.map((s) => (s.id === id ? Object.assign({}, s, { [field]: value }) : s))),
         moveSlide: (id, delta) => replaceSlides((slides) => {
           const i = slides.findIndex((s) => s.id === id);
