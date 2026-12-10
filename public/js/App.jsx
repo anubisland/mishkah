@@ -1602,7 +1602,12 @@
       // Starting a class opens the student window and turns this window into
       // the teacher's class panel, organised around the class plan.
       const beginClass = (plan) => {
-        if (!studentScreenOpen) handleOpenStudentPopout();
+        // On tablets/phones, browsers open popups as full-screen tabs and steal
+        // focus; ClassMode already shows both teacher & student screens side by
+        // side in landscape. On desktop, open the separate Zoom student window.
+        if (!studentScreenOpen && !(typeof isTabletOrMobile === 'function' && isTabletOrMobile())) {
+          handleOpenStudentPopout();
+        }
         // "Continue the last class plan" offers what she actually taught last.
         if (plan && !saveClassPlan(plan)) showToast('تنبيه: لن تُحفظ خطة هذه الحصة لاستعمالها مرة أخرى (ذاكرة المتصفح ممتلئة).');
         if (!['hifz', 'tajweed', 'islamic'].includes(activeTab)) setActiveTab('hifz');
@@ -1674,10 +1679,13 @@
           {guideOpen && <GuideViewer onClose={() => setGuideOpen(false)} />}
           {myClassesOpen && (
             <MyClasses onStartClass={startScheduledClass} onStartUnscheduled={() => setPlanNowFor({ title: '' })}
+              onOpenStudio={() => setSlideStudioOpen(true)} studioOpen={slideStudioOpen}
               onClose={() => { setMyClassesOpen(false); setScheduleVersion((v) => v + 1); }} />
           )}
           {planNowFor && (
-            <ClassPlanner mode="start" title={planNowFor.title} startSection={activeTab} onStart={beginClass} onClose={() => setPlanNowFor(null)} />
+            <ClassPlanner mode="start" title={planNowFor.title} startSection={activeTab}
+              onOpenStudio={() => setSlideStudioOpen(true)} studioOpen={slideStudioOpen}
+              onStart={beginClass} onClose={() => setPlanNowFor(null)} />
           )}
           {splitHintOpen && <SplitScreenHint onClose={() => { setSplitHintOpen(false); handleArrangeStudentWindow(); }} />}
 

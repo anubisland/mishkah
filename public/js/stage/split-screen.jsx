@@ -30,7 +30,17 @@
     }
 
     function isMacComputer() {
-      return /Mac/i.test(navigator.platform || navigator.userAgent || '');
+      return /Mac/i.test(navigator.platform || navigator.userAgent || '') && !isTabletOrMobile();
+    }
+
+    function isTabletOrMobile() {
+      try {
+        if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+        const ua = navigator.userAgent || '';
+        if (/Android|iPad|iPhone|iPod/i.test(ua)) return true;
+        if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1) return true;
+      } catch (e) {}
+      return false;
     }
 
     function splitHintHidden() {
@@ -47,10 +57,13 @@
         onClose();
       };
       const mac = isMacComputer();
+      const touch = isTabletOrMobile();
       return (
         <div className="fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-4" dir="rtl">
           <div className="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-6 space-y-4 border-2 border-gold-400">
-            <h3 className="text-xl font-black text-emerald-950">🖥️ فُتحت شاشة الطالب في نصف الشاشة الأيسر</h3>
+            <h3 className="text-xl font-black text-emerald-950">
+              {touch ? '🖥️ فُتحت شاشة الطالب في تبويب مستقل' : '🖥️ فُتحت شاشة الطالب في نصف الشاشة الأيسر'}
+            </h3>
 
             {/* A small picture of the arrangement: student left, teacher right. */}
             <div className="flex gap-2 h-28 rounded-xl border-2 border-slate-300 p-2 bg-slate-50" dir="ltr">
@@ -63,17 +76,27 @@
             </div>
 
             <div className="text-emerald-950 leading-loose">
-              <p className="font-bold">لوضع نافذة مِشكاة في النصف الأيمن:</p>
-              {mac ? (
-                <p>بالضغط مطولاً على الزر الأخضر أعلى نافذة المتصفح، ثم اختيار «وضع النافذة على يمين الشاشة».</p>
+              {touch ? (
+                <>
+                  <p className="font-bold">في التابلت بالوضع الأفقي:</p>
+                  <p>1. داخل لوحة الحصة تظهر شاشتا المعلم والطالب جنباً إلى جنب تلقائياً في نفس الصفحة دون الحاجة لنافذتين.</p>
+                  <p>2. وإن رغبت في فصل شاشة الطالب وحدها لمشاركتها في زوم، يمكن استخدام ميزة <b>تقسيم الشاشة (Split Screen)</b> في نظام التابلت بوضع نافذتي المتصفح جنباً إلى جنب.</p>
+                </>
               ) : (
                 <>
-                  <p>1. الضغط معاً على <kbd dir="ltr" className="px-2 py-0.5 rounded bg-slate-200 border font-mono">⊞ Windows + →</kbd></p>
-                  <p>2. سيعرض ويندوز صوراً صغيرة للنوافذ في النصف الأيسر: الضغط على صورة <b>«مِشكاة | شاشة الطالب»</b> فتستقر فيه.</p>
-                  <p className="text-sm text-slate-600">وإن اختفت شاشة الطالب خلف نافذة أخرى: زر <b>🖥️ إظهار شاشة الطالب</b> أعلى لوحة الحصة يعيدها.</p>
+                  <p className="font-bold">لوضع نافذة مِشكاة في النصف الأيمن:</p>
+                  {mac ? (
+                    <p>بالضغط مطولاً على الزر الأخضر أعلى نافذة المتصفح، ثم اختيار «وضع النافذة على يمين الشاشة».</p>
+                  ) : (
+                    <>
+                      <p>1. الضغط معاً على <kbd dir="ltr" className="px-2 py-0.5 rounded bg-slate-200 border font-mono">⊞ Windows + →</kbd></p>
+                      <p>2. سيعرض ويندوز صوراً صغيرة للنوافذ في النصف الأيسر: الضغط على صورة <b>«مِشكاة | شاشة الطالب»</b> فتستقر فيه.</p>
+                      <p className="text-sm text-slate-600">وإن اختفت شاشة الطالب خلف نافذة أخرى: زر <b>🖥️ إظهار شاشة الطالب</b> أعلى لوحة الحصة يعيدها.</p>
+                    </>
+                  )}
+                  <p className="text-sm text-slate-600 mt-1">وفي زوم: تُشارَك نافذة «مِشكاة | شاشة الطالب» وحدها.</p>
                 </>
               )}
-              <p className="text-sm text-slate-600 mt-1">وفي زوم: تُشارَك نافذة «مِشكاة | شاشة الطالب» وحدها.</p>
             </div>
 
             <label className="flex items-center gap-2 text-sm text-slate-600">

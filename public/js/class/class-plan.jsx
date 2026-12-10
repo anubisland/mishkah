@@ -44,7 +44,10 @@
         const kind = item.hifzMode === 'tahfeez' ? '📖 تحفيظ: ' : item.hifzMode === 'tasmee' ? '🎧 تسميع: ' : '🎧 ';
         return kind + hifzItemPlace(item) + (item.fromAyah == null ? '' : ' (' + pages + ')');
       }
-      if (item.type === 'tajweed') return '📘 التجويد المصور';
+      if (item.type === 'tajweed') {
+        const book = typeof tajweedBookInfo === 'function' ? tajweedBookInfo(item.bookId || 'suwayd') : { label: '📘 التجويد المصور' };
+        return book.label + (item.chapterTitle ? ' — ' + item.chapterTitle : (item.chapterPage ? ' — صفحة ' + item.chapterPage : ''));
+      }
       if (item.type === 'lecture') return '🎞️ محاضرة: ' + (item.deckTitle || 'العرض المجهّز');
       return '';
     }

@@ -2,7 +2,7 @@
     // day and time, prepares its plan ahead (the program then downloads what
     // the plan needs), adds it to her phone's calendar for a reminder, and
     // starts it from here when its time comes.
-    function MyClasses({ onStartClass, onStartUnscheduled, onClose }) {
+    function MyClasses({ onStartClass, onStartUnscheduled, onClose, onOpenStudio, studioOpen }) {
       const [list, setList] = useState(loadClassSchedule);
       const [saveError, setSaveError] = useState(null);
       const [planning, setPlanning] = useState(null); // the class whose plan is open
@@ -101,6 +101,7 @@
 
           {planning && (
             <ClassPlanner mode="save" title={planning.title} initialPlan={planning.plan}
+              onOpenStudio={onOpenStudio} studioOpen={studioOpen}
               onSave={(plan) => {
                 commit(list.map((x) => (x.id === planning.id ? Object.assign({}, x, { plan, preparedAt: Date.now() }) : x)));
                 setPlanning(null);

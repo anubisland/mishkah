@@ -80,12 +80,14 @@
       };
 
       const startPresenting = () => {
-        if (!studentScreenOpen) onOpenStudentScreen();
+        if (!studentScreenOpen && !(typeof isTabletOrMobile === 'function' && isTabletOrMobile())) {
+          onOpenStudentScreen();
+        }
         setMode('present');
       };
 
       return (
-        <div className="fixed inset-0 z-50 bg-[#f3f1ea] flex flex-col" dir="rtl">
+        <div className="fixed inset-0 z-[80] bg-[#f3f1ea] flex flex-col" dir="rtl">
           <DeckStudioBar
             deck={deck} mode={mode} store={store} slide={slide}
             studentScreenOpen={studentScreenOpen}
@@ -180,12 +182,12 @@
     function DeckEditor({ deck, slide, index, store, selectedId, setSelectedId }) {
       const [canvasRef, canvasWidth] = useElementWidth();
       return (
-        <div className="flex-1 min-h-0 overflow-y-auto xl:overflow-hidden grid grid-cols-1 xl:grid-cols-[220px_1fr_300px] content-start xl:content-stretch gap-3 p-3">
-          <div className="flex gap-2 overflow-x-auto pb-1 xl:block xl:overflow-x-visible xl:overflow-y-auto xl:space-y-2 xl:pb-0 pl-1">
+        <div className="flex-1 min-h-0 overflow-y-auto md:overflow-hidden grid grid-cols-1 md:grid-cols-[1fr_270px] md:grid-rows-[1fr_auto] lg:grid-cols-[180px_1fr_270px] lg:grid-rows-none xl:grid-cols-[220px_1fr_300px] content-start md:content-stretch gap-3 p-3">
+          <div className="order-3 lg:order-1 flex gap-2 overflow-x-auto pb-1 lg:block lg:overflow-x-visible lg:overflow-y-auto lg:space-y-2 lg:pb-0 pl-1 md:col-span-2 lg:col-span-1">
             {deck.slides.map((s, i) => (
               <div key={s.id} onClick={() => setSelectedId(s.id)}
-                className={'shrink-0 w-[204px] xl:w-auto rounded-lg cursor-pointer border-4 ' + (s.id === selectedId ? 'border-gold-500' : 'border-transparent hover:border-gold-300')}>
-                <ScaledSlide width={196}><SlideView slide={s} deck={deck} /></ScaledSlide>
+                className={'shrink-0 w-[168px] lg:w-auto rounded-lg cursor-pointer border-4 ' + (s.id === selectedId ? 'border-gold-500' : 'border-transparent hover:border-gold-300')}>
+                <ScaledSlide width={160}><SlideView slide={s} deck={deck} /></ScaledSlide>
                 <div className="flex items-center justify-between text-xs font-bold text-emerald-900 px-1">
                   <span>{i + 1}</span>
                   <span className="flex gap-1">
@@ -197,12 +199,12 @@
               </div>
             ))}
             <button type="button" onClick={() => { const s = blankSlide('points'); store.insertSlideAfter(selectedId, s); setSelectedId(s.id); }}
-              className="shrink-0 w-[160px] xl:w-full py-2 rounded-xl border-2 border-dashed border-emerald-900/30 font-bold text-emerald-900">+ شريحة جديدة</button>
+              className="shrink-0 w-[140px] lg:w-full py-2 rounded-xl border-2 border-dashed border-emerald-900/30 font-bold text-emerald-900">+ شريحة جديدة</button>
           </div>
 
-          <div ref={canvasRef} className="min-w-0 order-first xl:order-none flex flex-col items-center justify-center">
+          <div ref={canvasRef} className="order-1 lg:order-2 min-w-0 flex flex-col items-center justify-center md:overflow-y-auto">
             <div className="shadow-2xl rounded-md overflow-hidden">
-              <ScaledSlide width={Math.max(320, canvasWidth)}>
+              <ScaledSlide width={Math.max(260, canvasWidth)}>
                 <SlideView key={slide.id} slide={slide} deck={deck} index={index} total={deck.slides.length}
                   onEdit={(field, value) => store.updateSlide(slide.id, field, value)} />
               </ScaledSlide>
@@ -210,7 +212,7 @@
             <p className="text-sm text-slate-600 mt-2">بالضغط على أي نص في الشريحة يمكن تعديله.</p>
           </div>
 
-          <div className="xl:overflow-y-auto bg-white rounded-2xl p-4 border border-emerald-900/10">
+          <div className="order-2 lg:order-3 md:overflow-y-auto bg-white rounded-2xl p-4 border border-emerald-900/10">
             <div className="mb-4 pb-4 border-b border-slate-200"><DeckFramePicker value={deck.frame} onChange={store.setFrame} /></div>
             <DeckInspector slide={slide} onChange={(field, value) => store.updateSlide(slide.id, field, value)} onApplyTextToAll={store.applyTextToAll} />
           </div>

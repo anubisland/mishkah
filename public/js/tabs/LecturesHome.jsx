@@ -19,6 +19,12 @@
         if (!window.confirm('حذف «' + e.title + '» من المكتبة؟ لا يمكن التراجع عن ذلك.')) return;
         act(deleteFromDeckLibrary(e.id));
       };
+      const removeOpen = () => {
+        const label = (deck && deck.title) || 'العرض المفتوح';
+        if (!window.confirm('حذف «' + label + '» نهائياً؟ لا يمكن التراجع عن ذلك.')) return;
+        const err = openId ? deleteFromDeckLibrary(openId) : (setCurrentLibraryId('') || saveDeck(normalizeDeck({ slides: [] })));
+        act(err);
+      };
       const date = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); };
       const btn = 'px-4 py-2 rounded-xl font-black text-sm border-2';
 
@@ -46,6 +52,7 @@
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={onOpenStudio} className={btn + ' bg-gold-400 text-emerald-950 border-gold-400'}>✏️ فتح في الاستوديو</button>
                 <button type="button" onClick={save} className={btn + ' bg-white text-emerald-950 border-emerald-900/20'}>💾 حفظ في المكتبة</button>
+                <button type="button" onClick={removeOpen} className={btn + ' bg-white text-rose-700 border-rose-200'}>🗑 حذف</button>
               </div>
             </section>
           )}

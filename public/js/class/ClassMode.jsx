@@ -65,8 +65,17 @@
           ctx.handleNavigateMushafPage(item.fromPage);
         }
       } else if (item.type === 'tajweed') {
+        if (item.bookId && ctx.tajweedBooks) {
+          ctx.tajweedBooks.setBookId(item.bookId);
+          if (item.chapterPage && ctx.tajweedBooks.places && ctx.tajweedBooks.places[item.bookId]) {
+            ctx.tajweedBooks.places[item.bookId].openPrinted(item.chapterPage);
+          }
+        }
         ctx.setActiveTab('tajweed');
       } else if (item.type === 'lecture') {
+        if (item.deckId && item.deckId !== currentLibraryId() && loadDeckLibrary().some((e) => e.id === item.deckId)) {
+          openDeckFromLibrary(item.deckId);
+        }
         ctx.setActiveTab('islamic');
         setLectureIndex(0);
       }
@@ -104,19 +113,20 @@
       const [minimized, setMinimized] = useState(false);
       const [syncProblem, setSyncProblem] = useState(false);
       const [bodyRef, bodyWidth] = useElementWidth();
-      // A wide window shows the controls and the student screen side by side
-      // (student screen on the left, as on the split screen), so nothing sits
-      // below the fold.
-      const wide = bodyWidth >= 900;
-      const previewWidth = wide ? Math.floor(bodyWidth * 0.5) : bodyWidth;
+      // A wide window (or tablet in landscape) shows the controls and the
+      // student screen side by side (student screen on the left, as on the
+      // split screen), so nothing sits below the fold.
+      const wide = bodyWidth >= 720;
+      const previewWidth = wide ? Math.floor(bodyWidth * 0.48) : bodyWidth;
       const [fullWidthHintHidden, setFullWidthHintHidden] = useState(false);
+      const isTouch = typeof isTabletOrMobile === 'function' && isTabletOrMobile();
       // Two ways to teach: the teacher window beside the student window (the
       // student window is already on screen, so no preview here), or the
       // teacher window filling the screen with the student window behind it
       // (Zoom still shares it while it is not minimised; the preview shows it).
-      const teacherFillsScreen = !!window.screen && window.outerWidth > (window.screen.availWidth || 0) * 0.7;
-      const studentBeside = ctx.studentScreenOpen && !teacherFillsScreen;
-      const fillsScreen = ctx.studentScreenOpen && teacherFillsScreen && !fullWidthHintHidden;
+      const teacherFillsScreen = !isTouch && !!window.screen && window.outerWidth > (window.screen.availWidth || 0) * 0.7;
+      const studentBeside = !isTouch && ctx.studentScreenOpen && !teacherFillsScreen;
+      const fillsScreen = !isTouch && ctx.studentScreenOpen && teacherFillsScreen && !fullWidthHintHidden;
       const [previewAnyway, setPreviewAnyway] = useState(false);
       // Mistakes counted in تسميع stay while the teacher steps out to the full
       // program or another section.
@@ -223,7 +233,7 @@
           {section === 'hifz' && ctx.classStudentId && !briefHidden && <StudentBrief studentId={ctx.classStudentId} onClose={() => setBriefHidden(true)} />}
           {section === 'hifz' && <HifzClassPanel ctx={ctx} planItem={fromTajweed ? null : planItem} tasmee={tasmee} onBackToTajweed={fromTajweed ? () => { setFromTajweed(false); ctx.setActiveTab('tajweed'); } : null} />}
           {section === 'tajweed' && <TajweedBookPanel key={books.bookId} books={books} onReadFromPage={readFromPage} language={ctx.classLanguage} />}
-          {section === 'islamic' && <LectureClassPanel ctx={ctx} index={lectureIndex} setIndex={setLectureIndex} onOpenStudio={() => { setMinimized(true); ctx.setSlideStudioOpen(true); }} />}
+          {section === 'islamic' && <LectureClassPanel key={(planItem && planItem.deckId) || 'current'} ctx={ctx} index={lectureIndex} setIndex={setLectureIndex} onOpenStudio={() => { setMinimized(true); ctx.setSlideStudioOpen(true); }} />}
           <ClassHistory history={history} currentKey={classStageKey(stage)} onRestore={restore} />
         </>
       );
@@ -246,7 +256,10 @@
               <button type="button" onClick={ctx.handleArrangeStudentWindow} className="px-3 py-1.5 rounded-xl text-sm font-bold bg-emerald-900/70 text-emerald-50 border-2 border-emerald-700" title="يعيد شاشة الطالب إلى النصف الأيسر وفوق النوافذ الأخرى">🖥️ إظهار شاشة الطالب</button>
             )}
             {!ctx.studentScreenOpen && (
-              <button type="button" onClick={ctx.handleOpenStudentPopout} className="px-3 py-1.5 rounded-xl text-sm font-black bg-rose-600 text-white">🖥️ فتح شاشة الطالب</button>
+              <button type="button" onClick={ctx.handleOpenStudentPopout}
+                className={'px-3 py-1.5 rounded-xl text-sm font-black ' + (isTouch ? 'bg-emerald-900/70 text-emerald-50 border-2 border-emerald-700' : 'bg-rose-600 text-white')}>
+                {isTouch ? '🖥️ شاشة طالب مستقلة' : '🖥️ فتح شاشة الطالب'}
+              </button>
             )}
             <button type="button" onClick={endClass} className="px-3 py-1.5 rounded-xl text-sm font-bold text-gold-200 border-2 border-gold-400/60">■ إنهاء الحصة</button>
           </div>
