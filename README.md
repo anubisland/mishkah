@@ -98,3 +98,15 @@ C:\Users\melwa\OneDrive\Documents\GitHub\mishkah\
 ## Hosting
 
 Also served at https://mishkah.elwazir.org/ (static `public/`, self-hosted). Deploy with `scripts/deploy_elwazir.sh`. The `/api/generate` endpoint is not available there (Vercel-only); the app falls back to its built-in demo lessons.
+
+GitHub Pages (`.github/workflows/deploy.yml`) also publishes `public/` on every push to `main`.
+
+### Third-party scripts
+
+There is no build step: the JSX under `public/js/` is compiled in the browser by Babel standalone. React, ReactDOM and Babel load from unpkg at exact versions with `integrity` hashes; the Tailwind play script is kept in `public/libs/` because its CDN sends no CORS header. To upgrade one, change the version and recompute the hash:
+
+```bash
+curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A
+```
+
+Then raise `MISHKAH_VERSION` in `index.html` and `APP_CACHE` in `sw.js` together.

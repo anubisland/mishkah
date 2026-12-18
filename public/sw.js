@@ -10,12 +10,12 @@
  */
 
 // Raised with window.MISHKAH_VERSION in index.html at every release.
-const APP_CACHE = 'mishkah-app-v116';
+const APP_CACHE = 'mishkah-app-v117';
 const QURAN_CACHE = 'mishkah-quran-v1';
 const QURAN_HOSTS = ['android.quran.com', 'api.alquran.cloud'];
 // Libraries and fonts the app loads from CDNs: treated like the app's own
 // files (fresh when online, last copy when offline).
-const LIBRARY_HOSTS = ['unpkg.com', 'cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com'];
+const LIBRARY_HOSTS = ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com'];
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -49,7 +49,7 @@ async function quranCacheFirst(request) {
 async function appNetworkFirst(request) {
   try {
     const response = await fetch(request);
-    // Opaque responses come from no-cors CDN requests (e.g. the Tailwind script).
+    // Opaque responses come from no-cors CDN requests (e.g. Google Fonts).
     if (response.ok || response.type === 'opaque') {
       const cache = await caches.open(APP_CACHE);
       cache.put(request, response.clone()).catch((err) => console.warn('Mishkah SW: could not store app file', err));

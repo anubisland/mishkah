@@ -8,13 +8,20 @@
   <link rel="icon" type="image/jpeg" href="icons/mishkah-app-icon.jpg">
   <meta name="theme-color" content="#064E3B">
   <meta name="description" content="منصة مشكاة — نظام التشغيل الشامل للداعية والمعلم الشرعي: القرآن الكريم، أحكام التجويد، والعلوم الشرعية عبر زوم وحلقات العلم.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="منصة مشكاة | Mishkah">
+  <meta property="og:description" content="نظام التشغيل الشامل للداعية والمعلم الشرعي: القرآن الكريم، أحكام التجويد، والعلوم الشرعية.">
+  <meta property="og:url" content="https://mishkah.elwazir.org/">
+  <meta property="og:image" content="https://mishkah.elwazir.org/icons/mishkah-app-icon.jpg">
+  <meta property="og:locale" content="ar_AR">
+  <link rel="apple-touch-icon" href="icons/mishkah-app-icon.jpg">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <script>
     // The one place the version lives. Raised with every release (and the
     // cache name in sw.js with it), so the teacher sees that an update arrived.
-    window.MISHKAH_VERSION = { number: '116', date: '2026-12-09', note: 'محاذاة النقاط المرقّمة: توسيط القائمة ككتلة واحدة مع اصطفاف الأرقام (١، ٢، ٣، ٤) تحت بعضها بانتظام' };
+    window.MISHKAH_VERSION = { number: '117', date: '2026-12-17', note: 'تثبيت إصدارات المكتبات الخارجية مع التحقق من سلامتها' };
     (function() {
       const CURRENT_VER = window.MISHKAH_VERSION.number;
       const p = new URLSearchParams(window.location.search);
@@ -34,12 +41,14 @@
   <link rel="stylesheet" href="css/slides.css">
   <link rel="stylesheet" href="css/dark.css">
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- React & Babel CDNs -->
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Tailwind CSS (play script 3.4.17, kept in libs/: its CDN sends no CORS
+       header, so it cannot be pinned with an integrity hash) -->
+  <script src="libs/tailwindcss-play-3.4.17.js"></script>
+  <!-- React & Babel: exact versions with integrity hashes, so a changed or
+       compromised CDN file is refused instead of run. Bump version and hash together. -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@8.1.8/babel.min.js" integrity="sha384-NEnp9jUBSwJVZ43mhxb69S7XXwIb4Z9Ivq6VVshvCUIF+CoWmmRGNW41PPAbKwA5" crossorigin="anonymous"></script>
 
   <!-- Client-side Document Extractors for Word (.docx) and PDF Files -->
   <script src="libs/mammoth.browser.min.js"></script>
@@ -307,6 +316,15 @@
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').catch(err => console.warn('Mishkah: offline support unavailable', err));
       });
+    }
+  </script>
+
+  <!-- If React or Babel failed to load (offline first visit, or an integrity
+       mismatch), say so instead of leaving a blank page. -->
+  <script>
+    if (!window.React || !window.ReactDOM || !window.Babel) {
+      console.error('Mishkah: React/Babel failed to load');
+      document.getElementById('root').innerHTML = '<p style="padding:2rem;text-align:center;font-size:1.25rem">تعذّر تحميل التطبيق. تحقّقي من الاتصال بالإنترنت ثم أعيدي تحميل الصفحة.</p>';
     }
   </script>
 
