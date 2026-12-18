@@ -319,6 +319,15 @@
     }
   </script>
 
+  <!-- If React or Babel failed to load (offline first visit, or an integrity
+       mismatch), say so instead of leaving a blank page. -->
+  <script>
+    if (!window.React || !window.ReactDOM || !window.Babel) {
+      console.error('Mishkah: React/Babel failed to load');
+      document.getElementById('root').innerHTML = '<p style="padding:2rem;text-align:center;font-size:1.25rem">تعذّر تحميل التطبيق. تحقّقي من الاتصال بالإنترنت ثم أعيدي تحميل الصفحة.</p>';
+    }
+  </script>
+
   <!-- React Application Core -->
   <script type="text/babel" src="js/core/react-hooks.jsx"></script>
   <script type="text/babel" src="js/core/quran-reference.jsx"></script>
