@@ -94,3 +94,7 @@ C:\Users\melwa\OneDrive\Documents\GitHub\mishkah\
 
 ## ⚖️ الحقوق والتراخيص (License)
 مشروع مِشكاة (Mishkah) — منصة تعليمية متخصصة. جميع الحقوق محفوظة لتقنيات التعليم القرآني.
+
+## Hosting
+
+Also served at https://mishkah.elwazir.org/ (static `public/`, self-hosted). Deploy with `scripts/deploy_elwazir.sh`. The `/api/generate` endpoint is not available there (Vercel-only); the app falls back to its built-in demo lessons.
