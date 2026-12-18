@@ -3,6 +3,7 @@
   "short_name": "مِشكاة | Mishkah",
   "description": "نظام التشغيل الشامل للداعية والمعلم الشرعي — القرآن الكريم والتجويد والعلوم الشرعية",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#032B20",
   "theme_color": "#064E3B",
