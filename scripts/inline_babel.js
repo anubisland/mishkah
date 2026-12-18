@@ -1516,7 +1516,7 @@
  // 'dashboard' | 'tajweed' | 'islamic' | 'worksheet' | 'quiz'
       
       // Teacher Security Passcode PIN Gate
-      const [teacherPin, setTeacherPin] = useState(localStorage.getItem('mishkah_pin') || 'MISHKAH2026');
+      const [teacherPin, setTeacherPin] = useState(localStorage.getItem('mishkah_pin') || '');
       const [isPinModalOpen, setIsPinModalOpen] = useState(false);
       const [tempPin, setTempPin] = useState(teacherPin);
       const [pinStatus, setPinStatus] = useState('verified'); // 'idle' | 'verifying' | 'verified' | 'error'
@@ -4809,11 +4809,11 @@
                     type="password" 
                     value={tempPin} 
                     onChange={(e) => setTempPin(e.target.value)}
-                    placeholder="MISHKAH2026"
+                    placeholder="••••••••"
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-center font-mono text-base tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                   <p className="text-[11px] text-slate-500 mt-1.5">
-                    {isRtl ? 'الرمز الافتراضي المعتمد للنسخة: MISHKAH2026' : 'Default sandbox PIN: MISHKAH2026'}
+                    {isRtl ? 'اطلبي الرمز من مسؤول المنصة' : 'Ask the platform administrator for the PIN'}
                   </p>
                 </div>
 

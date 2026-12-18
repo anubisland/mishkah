@@ -24,7 +24,7 @@
 - **Security & Proxy:**
   - Zero API key exposure to client code.
   - Local Serverless/Express proxy reading `process.env.GEMINI_API_KEY`.
-  - Passcode/PIN gate protection (`MISHKAH2026`).
+  - Passcode/PIN gate protection (server-side `TEACHER_PIN` env var, constant-time compare).
   - Multi-model fallback hierarchy (`gemini-3.1-flash-lite` -> `gemini-3.5-flash-lite` -> `gemini-3.8-flash`) + offline verified presets.
 
 ### Phase 2: Full SaaS Commercial Expansion
@@ -63,7 +63,7 @@ C:\Users\melwa\OneDrive\Documents\GitHub\mishkah\
       ▼
 [Mishkah Proxy Server (/api/generate/*)]
       │
-      ├─► 2. Validate PIN (MISHKAH2026)
+      ├─► 2. Validate PIN (TEACHER_PIN env)
       │      └─► Reject 401 if unauthorized
       │
       ├─► 3. Assemble Strict System Prompt & JSON Schema
