@@ -489,10 +489,10 @@
  // 'dashboard' | 'tajweed' | 'islamic' | 'worksheet' | 'quiz'
       
       // Teacher Security Passcode PIN Gate
-      const [teacherPin, setTeacherPin] = useState(localStorage.getItem('mishkah_pin') || 'MISHKAH2026');
+      const [teacherPin, setTeacherPin] = useState(localStorage.getItem('mishkah_pin') || '');
       const [isPinModalOpen, setIsPinModalOpen] = useState(false);
       const [tempPin, setTempPin] = useState(teacherPin);
-      const [pinStatus, setPinStatus] = useState('verified'); // 'idle' | 'verifying' | 'verified' | 'error'
+      const [pinStatus, setPinStatus] = useState(teacherPin ? 'verified' : 'idle'); // 'idle' | 'verifying' | 'verified' | 'error'
 
       // Module A: Tajweed Generator State
       const [surahName, setSurahName] = useState('سورة الملك');
@@ -1503,9 +1503,25 @@
             setIslamicData(json.data);
             if (!isInitial) showToast(isRtl ? 'تم توليد مخطط الحلقة والملخص المعتمد بنجاح 🌿' : 'Islamic Studies Blueprint Generated 🌿');
           } else {
-            throw new Error('Server returned ' + res.status);
+            const authErr = new Error('Server returned ' + res.status);
+            authErr.status = res.status;
+            authErr.serverMessage = (await res.json().catch(() => ({}))).error;
+            throw authErr;
           }
         } catch (err) {
+          // 401/503 are PIN problems, not outages: say so instead of hiding them behind the sample.
+          if (err.status === 401) {
+            localStorage.removeItem('mishkah_pin');
+            setTeacherPin('');
+            setPinStatus('error');
+            setIsPinModalOpen(true);
+            showToast(isRtl ? 'رمز المعلم غير صحيح أو مفقود 🔒' : 'Wrong or missing teacher PIN 🔒');
+            return;
+          }
+          if (err.status === 503) {
+            showToast(isRtl ? 'التوليد المباشر معطّل على الخادم ⚠️' : (err.serverMessage || 'Live AI generation is disabled on this server ⚠️'));
+            return;
+          }
           console.warn('Using client fallback:', err.message);
           setIslamicData(getFallbackIslamic());
           showToast(isRtl ? 'تعذّر تجهيز المحاضرة، فعُرض نموذج محفوظ عن أركان الإيمان بدلاً منها ⚠️' : 'Could not prepare the lecture; a stored sample is shown ⚠️');
@@ -2165,11 +2181,11 @@
                     type="password" 
                     value={tempPin} 
                     onChange={(e) => setTempPin(e.target.value)}
-                    placeholder="MISHKAH2026"
+                    placeholder="••••••••"
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-center font-mono text-base tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                   <p className="text-[11px] text-slate-500 mt-1.5">
-                    {isRtl ? 'الرمز الافتراضي المعتمد للنسخة: MISHKAH2026' : 'Default sandbox PIN: MISHKAH2026'}
+                    {isRtl ? 'اطلبي الرمز من مسؤول المنصة' : 'Ask the platform administrator for the PIN'}
                   </p>
                 </div>
 
@@ -2183,9 +2199,10 @@
                   <button 
                     onClick={() => {
                       setTeacherPin(tempPin);
+                      setPinStatus(tempPin ? 'verified' : 'idle');
                       localStorage.setItem('mishkah_pin', tempPin);
                       setIsPinModalOpen(false);
-                      showToast(isRtl ? 'تم تحديث وحفظ رمز المعلم بنجاح 🔒' : 'Teacher PIN Saved Successfully 🔒');
+                      showToast(isRtl ? 'حُفظ الرمز، ويُتحقَّق منه عند أول توليد 🔒' : 'PIN saved; it is checked on the next generation 🔒');
                     }}
                     className="bg-emerald-800 hover:bg-emerald-700 text-gold-200 font-bold px-5 py-2 rounded-xl text-xs shadow"
                   >

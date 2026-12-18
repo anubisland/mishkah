@@ -30,10 +30,10 @@ function loadEnv() {
 loadEnv();
 
 const apiGenerateHandler = require('./api/generate.js');
+const { verifyTeacherPin, isTeacherPinConfigured } = require('./lib/teacher-pin');
 
 const PORT = process.env.PORT || 3000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const TEACHER_PIN = process.env.MISHKAH_TEACHER_PIN || 'MISHKAH2026';
 
 // Multi-model fallback hierarchy
 const FALLBACK_MODELS = [
@@ -606,7 +606,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', () => {
       try {
         const { pin } = JSON.parse(body || '{}');
-        const isValid = (pin && pin.trim().toUpperCase() === TEACHER_PIN.toUpperCase());
+        const isValid = verifyTeacherPin(pin);
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ valid: isValid }));
       } catch (err) {
@@ -769,7 +769,9 @@ Enforce strict Hadith verification (Narrator + Book + Sahih status) and time-box
 server.listen(PORT, () => {
   console.log(`=======================================================`);
   console.log(`✨ Mishkah (مِشكاة) Copilot Server running on port ${PORT}`);
-  console.log(`🔒 Security Gate: Teacher PIN protection ACTIVE (PIN: ${TEACHER_PIN})`);
+  console.log(isTeacherPinConfigured()
+    ? '🔒 Security Gate: Teacher PIN protection ACTIVE'
+    : '🔒 Security Gate: TEACHER_PIN not set, live AI generation disabled (demo only)');
   console.log(`🤖 AI Engine: Gemini 3.1/3.5/3.8 Flash Proxy Ready`);
   console.log(`📱 PWA: http://localhost:${PORT}`);
   console.log(`=======================================================`);

@@ -5,6 +5,7 @@
  */
 
 const https = require('https');
+const { verifyTeacherPin, isTeacherPinConfigured } = require('../lib/teacher-pin');
 
 // System Prompts
 const TAJWEED_SYSTEM_PROMPT = `You are Mishkah Tajweed Copilot, a master Islamic scholar and certified Senior Qari'ah in Hafs 'an 'Aasim.
@@ -337,9 +338,7 @@ module.exports = async function handler(req, res) {
   body = body || {};
 
   const apiKey = process.env.GEMINI_API_KEY || '';
-  const configuredPin = (process.env.MISHKAH_TEACHER_PIN || 'MISHKAH2026').toUpperCase();
-  const incomingPin = (req.headers['x-mishkah-pin'] || body.pin || '').toString().trim().toUpperCase();
-  const isPinValid = (incomingPin === configuredPin);
+  const isPinValid = verifyTeacherPin(req.headers['x-mishkah-pin'] || body.pin);
 
   const parsedUrl = new URL(req.url, 'http://localhost');
   const queryType = (req.query && req.query.type) || parsedUrl.searchParams.get('type') || '';
@@ -372,6 +371,15 @@ module.exports = async function handler(req, res) {
   }
 
   // 2. PIN Security Gate for Live AI Generation
+  if (!isTeacherPinConfigured()) {
+    res.setHeader('Content-Type', 'application/json');
+    res.statusCode = 503;
+    res.end(JSON.stringify({
+      success: false,
+      error: 'Live AI generation is disabled: TEACHER_PIN is not configured on the server. (Use demo mode for instant preview).'
+    }));
+    return;
+  }
   if (!isPinValid) {
     res.setHeader('Content-Type', 'application/json');
     res.statusCode = 401;
