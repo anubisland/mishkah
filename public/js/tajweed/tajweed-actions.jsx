@@ -32,9 +32,21 @@
             setQuizSubmitted(false);
             if (!isInitial) showToast(isRtl ? 'تم توليد خطة درس التجويد بنجاح ✨' : 'Tajweed Lesson Generated Successfully ✨');
           } else {
-            throw new Error('Server returned ' + res.status);
+            const authErr = new Error('Server returned ' + res.status);
+            authErr.status = res.status;
+            authErr.serverMessage = (await res.json().catch(() => ({}))).error;
+            throw authErr;
           }
         } catch (err) {
+          if (err.status === 401) {
+            localStorage.removeItem('mishkah_pin');
+            showToast(isRtl ? 'رمز المعلم غير صحيح أو مفقود 🔒' : 'Wrong or missing teacher PIN 🔒');
+            return;
+          }
+          if (err.status === 503) {
+            showToast(isRtl ? 'التوليد المباشر معطّل على الخادم ⚠️' : (err.serverMessage || 'Live AI generation is disabled on this server ⚠️'));
+            return;
+          }
           console.warn('Using client fallback:', err.message);
           setTajweedData(getFallbackTajweed());
           if (!isInitial) showToast(isRtl ? 'عُرض نموذج محفوظ: سورة الملك 1–10 على حكم الإخفاء ⚠️' : 'Showing the stored sample: Al-Mulk 1–10, Ikhfaa ⚠️');
